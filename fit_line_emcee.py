@@ -24,13 +24,12 @@ def log_likelihood(theta, x, y, yerr):
     a, b = theta
     
     # TODO: Calculate the model predicted y values for the line y = a*x + b
-    # model = ...
+    model = a*x+b
     
     # TODO: Calculate the log-likelihood assuming Gaussian errors.
     # Hint: The formula is -0.5 * sum(((y - model) / yerr)^2)
-    # return ...
-    pass # Remove this pass when implementing
-
+    return -0.5*np.sum(((y - model) / yerr)**2)
+    
 def log_prior(theta):
     """
     Defines the prior probability for the parameters 'a' and 'b'.
@@ -41,8 +40,10 @@ def log_prior(theta):
     # Example: 'a' should be between -10 and 10, 'b' between -10 and 10.
     # If the parameters are inside this range, return 0.0. 
     # If they fall outside, return -np.inf
-    # return ...
-    pass # Remove this pass when implementing
+    if (-10<=a<=10) and (-10<=b<=10):
+        return 0.0
+    else:
+        return -np.inf
 
 def log_probability(theta, x, y, yerr):
     """
@@ -50,10 +51,12 @@ def log_probability(theta, x, y, yerr):
     """
     # TODO: Calculate the log_prior. 
     # If it is not finite (-np.inf), immediately return -np.inf
-    
+    lp=log_prior(theta)
+    if (lp==-np.inf):
+        return
+    else:
+        return log_prior(theta)+log_likelihood(theta, x, y, yerr)
     # TODO: If the prior is valid, return the sum of the log_prior and the log_likelihood
-    # return ...
-    pass # Remove this pass when implementing
 
 # ==============================================================================
 # EMCEE SETUP AND EXECUTION (DO NOT MODIFY UNLESS YOU WANT TO EXPERIMENT)
@@ -87,6 +90,6 @@ print(f"Fitted a = {a_fit[1]:.3f} (True: 2.5)")
 print(f"Fitted b = {b_fit[1]:.3f} (True: -1.0)")
 
 # (Optional) plot the trace or use the 'corner' package if installed!
-# import corner
-# fig = corner.corner(flat_samples, labels=["a", "b"], truths=[2.5, -1.0])
-# plt.show()
+import corner
+fig = corner.corner(flat_samples, labels=["a", "b"], truths=[2.5, -1.0])
+plt.show()
